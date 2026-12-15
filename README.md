@@ -14,7 +14,7 @@ Ensure you have `cmake` and `gfortran` installed
 ## Build and install nanocernlib
 ```bash
 mkdir -p ${PREFIX}/src && cd ${PREFIX}/src
-git clone https://gitlab.com/tmdmc/nanocernlib.git
+git clone https://github.com/sly2j/nanocernlib
 mkdir -p nanocernlib/BUILD && cd nanocernlib/BUILD
 cmake .. -DCMAKE_INSTALL_PREFIX=${PREFIX} -DCMAKE_PREFIX_PATH=${PREFIX}
 make -j4
