@@ -1,4 +1,4 @@
-## v1.0.2 (unreleased)
+## v1.0.2 (2026-12-15)
 
 - Suppress the `int-conversion` error for gcc/clang C builds (`-Wno-error=int-conversion`) in `cmake/compiler.cmake` (Kolja Kauder, 55a2f9a).
 - Additional compiler flags for gcc 12 in `cmake/compiler.cmake`: `-Wno-error=implicit-function-declaration -fPIC` for C, and `-fPIC -std=legacy` for gfortran > 10.0.0 (Kolja Kauder, #6).
