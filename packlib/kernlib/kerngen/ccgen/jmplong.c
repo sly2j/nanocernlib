@@ -31,7 +31,12 @@ void type_of_call jmplong(area,fnum)
 #if defined(CERNLIB_QXCAPT)
 void type_of_call JMPLONG(area,fnum)
 #endif
-      char *area;
+#if defined(CERNLIB_QSIGJMP)
+      sigjmp_buf area;
+#endif
+#if !defined(CERNLIB_QSIGJMP)
+      jmp_buf area;
+#endif
       int  *fnum;
 {
       int  num;
