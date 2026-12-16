@@ -17,9 +17,8 @@ endforeach ()
 export(TARGETS ${TARGETS} 
   FILE "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-targets.cmake")
 
-## Export the package for use from the build-tree
-## (this registers the build-tree with a global CMake-registry)
-export(PACKAGE ${PROJECT_NAME})
+## The build tree is not registered in the user's CMake package registry;
+## point nanocernlib_DIR at the build directory to use it.
 
 ## Create the Project-config.cmake and Project-config-version.cmake files
 file(RELATIVE_PATH REL_INCLUDE_DIR "${INSTALL_CMAKE_DIR}"
@@ -34,9 +33,13 @@ set(CONF_INCLUDE_DIRS
 configure_file("cmake/${PROJECT_NAME}-config.cmake.in"
   "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/${PROJECT_NAME}-config.cmake"
   @ONLY)
-## ... project-config-version.cmake for both
-configure_file("cmake/${PROJECT_NAME}-config-version.cmake.in"
-  "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-config-version.cmake" @ONLY)
+## ... project-config-version.cmake for both: any 1.x satisfies a request for
+## 1.y with x >= y
+include(CMakePackageConfigHelpers)
+write_basic_package_version_file(
+  "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-config-version.cmake"
+  VERSION ${NANOCERNLIB_VERSION}
+  COMPATIBILITY SameMajorVersion)
 
 ################################################################################
 ## INSTALL the configuration files
