@@ -1,20 +1,20 @@
 ################################################################################
 ## global cernlib defines
 ################################################################################
+## NANOCERNLIB_COMPILE_DEFINITIONS collects the definitions the libraries are
+## built with. Each library target declares them PUBLIC, so they are exported
+## with the targets and reach consumers that compile against the headers.
+set (NANOCERNLIB_COMPILE_DEFINITIONS "")
 if (${UNIX})
-  add_definitions(
-    "-DCERNLIB_LINUX"
-    "-DCERNLIB_UNIX"
-    "-DCERNLIB_LNX"
-    "-DCERNLIB_QMGLIBC"
-    "-DLinux")
+  list (APPEND NANOCERNLIB_COMPILE_DEFINITIONS
+    CERNLIB_LINUX CERNLIB_UNIX CERNLIB_LNX CERNLIB_QMGLIBC Linux)
 else ()
   message( FATAL_ERROR "Unable to build on non-Unix system, aborting..." )
 endif ()
 
 ## OSX specific
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-  add_definitions("-DCERNLIB_MACOSX" "-DLinux")
+  list (APPEND NANOCERNLIB_COMPILE_DEFINITIONS CERNLIB_MACOSX)
 endif ()
 
 ## Build position-independent code (-fPIC) for C and Fortran with every
@@ -66,7 +66,7 @@ get_filename_component (Fortran_COMPILER_NAME ${CMAKE_Fortran_COMPILER} NAME)
 ## gfortran
 if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
 
-  add_definitions("-DCERNLIB_GFORTRAN -Df2cFortran")
+  list (APPEND NANOCERNLIB_COMPILE_DEFINITIONS CERNLIB_GFORTRAN f2cFortran)
   set (gfortran_EXTRA_FLAGS "-funroll-loops -fomit-frame-pointer -ftree-vectorize -fno-automatic -fno-second-underscore")
   if (${CMAKE_Fortran_COMPILER_VERSION} VERSION_GREATER 10.0.0)
     set (gfortran_EXTRA_FLAGS "${gfortran_EXTRA_FLAGS} -fallow-argument-mismatch -fallow-invalid-boz")
@@ -80,7 +80,7 @@ if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
 ## g77
 elseif (Fortran_COMPILER_NAME MATCHES "g77.*")
 
-  add_definitions("-Df2cFortran")
+  list (APPEND NANOCERNLIB_COMPILE_DEFINITIONS f2cFortran)
   set (g77_EXTRA_FLAGS "-fugly-complex -fno-automatic -fno-second-underscore")
   set (CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${g77_EXTRA_FLAGS}")
   set (CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS_RELEASE} ${g77_EXTRA_FLAGS}")

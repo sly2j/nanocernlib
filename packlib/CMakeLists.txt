@@ -27,6 +27,27 @@ add_library(${LIBRARY} STATIC
 set_target_properties(${LIBRARY} PROPERTIES 
   VERSION ${NANOCERNLIB_VERSION} 
   SOVERSION ${NANOCERNLIB_SOVERSION})
+set_target_properties(${LIBRARY} PROPERTIES EXPORT_NAME packlib)
+target_compile_definitions(${LIBRARY} PUBLIC ${NANOCERNLIB_COMPILE_DEFINITIONS})
+target_include_directories(${LIBRARY} PUBLIC
+    $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/cspack>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/epio>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ffread>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/hbook>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/zebra>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/kernlib/kernbit>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/kernlib/kernnum>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/kernlib/kerngen>
+    $<INSTALL_INTERFACE:${NANOCERNLIB_INSTALL_INCLUDE_INTERFACE}>)
+## Link dependencies, traced with nm on the archives. On a static library
+## PRIVATE still exports them as $<LINK_ONLY:...>, so consumers link them.
+## packlib and mathlib need each other: hbook (hdbcop, hdiff, hlbino, hqmx*)
+## calls mathlib (prob, freq, dgmlt1, ...), and mathlib calls kernlib (lenocc,
+## abend, dinv, ...). CMake allows this cycle between static libraries and
+## repeats the pair on the link line. kernlib needs nothing from mathlib, so
+## the default repetition (twice) resolves every chain.
+target_link_libraries(${LIBRARY} PRIVATE nanocernlib_mathlib)
 
 ################################################################################
 ## Include directories

@@ -5,20 +5,18 @@
 ## utility string of project name in all caps
 string(TOUPPER ${PROJECT_NAME} PROJECT_NAME_CAPS)
 
-## lets get all the global defines associated with the project
-get_directory_property(CONF_DEFINITIONS_RAW
-  DIRECTORY ${PROJECT_SOURCE_DIR} 
-  COMPILE_DEFINITIONS)
-foreach(define ${CONF_DEFINITIONS_RAW})
-  set(CONF_DEFINITIONS ${CONF_DEFINITIONS} "-D${define}")
+## compile definitions as -D flags, for NANOCERNLIB_DEFINITIONS
+set(CONF_DEFINITIONS "")
+foreach(define ${NANOCERNLIB_COMPILE_DEFINITIONS})
+  list(APPEND CONF_DEFINITIONS "-D${define}")
 endforeach ()
 
-## Add all targets to the build-tree export set
-export(TARGETS ${TARGETS} 
+## Add all targets to the build-tree export set. The build tree is not
+## registered in the user's CMake package registry; point nanocernlib_DIR at the
+## build directory to use it.
+export(TARGETS ${TARGETS}
+  NAMESPACE nanocernlib::
   FILE "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-targets.cmake")
-
-## The build tree is not registered in the user's CMake package registry;
-## point nanocernlib_DIR at the build directory to use it.
 
 ## Create the Project-config.cmake and Project-config-version.cmake files
 file(RELATIVE_PATH REL_INCLUDE_DIR "${INSTALL_CMAKE_DIR}"
@@ -52,4 +50,5 @@ install (FILES
 
 ## Install the export set to be used with the install-tree
 install(EXPORT "${PROJECT_NAME}-targets"
+  NAMESPACE nanocernlib::
   DESTINATION ${INSTALL_CMAKE_DIR} COMPONENT dev)
