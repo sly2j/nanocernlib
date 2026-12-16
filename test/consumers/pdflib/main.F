@@ -1,0 +1,17 @@
+      PROGRAM PDTEST
+      CHARACTER*20 PARM(20)
+      DOUBLE PRECISION VAL(20)
+      DOUBLE PRECISION X,Q,UPV,DNV,USEA,DSEA,STR,CHM,BOT,TOP,GL
+      PARM(1)='Nptype'
+      VAL(1)=1
+      PARM(2)='Ngroup'
+      VAL(2)=5
+      PARM(3)='Nset'
+      VAL(3)=3
+      CALL PDFSET(PARM,VAL)
+      X=0.1D0
+      Q=10.D0
+      CALL STRUCTM(X,Q,UPV,DNV,USEA,DSEA,STR,CHM,BOT,TOP,GL)
+      PRINT *,'x*u_valence(0.1,10 GeV) =',UPV
+      IF (.NOT.(UPV.GT.0.D0 .AND. UPV.LT.1.D3)) CALL EXIT(1)
+      END

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: distro gcc, runner cmake
+            os: ubuntu-24.04
+            newest_gcc: false
+            cmake4: false
+          - name: newest apt gcc, cmake 4
+            os: ubuntu-latest
+            newest_gcc: true
+            cmake4: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install compilers
+        run: |
+          sudo apt-get update
+          if [ "${{ matrix.newest_gcc }}" = "true" ]; then
+            # highest gfortran-N the runner's apt sources offer
+            v=$(apt-cache pkgnames gfortran- | grep -E '^gfortran-[0-9]+$' | sed 's/gfortran-//' | sort -n | tail -1)
+            sudo apt-get install -y "gcc-$v" "gfortran-$v"
+            echo "CC=gcc-$v" >> "$GITHUB_ENV"
+            echo "FC=gfortran-$v" >> "$GITHUB_ENV"
+          else
+            sudo apt-get install -y gfortran
+          fi
+
+      - name: Install CMake 4
+        if: matrix.cmake4
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cmake-venv"
+          "$RUNNER_TEMP/cmake-venv/bin/pip" install 'cmake>=4,<5'
+          echo "$RUNNER_TEMP/cmake-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Versions
+        run: |
+          cmake --version
+          ${FC:-gfortran} --version
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/nanocernlib-install"
+
+      - name: Build
+        run: cmake --build build -j "$(nproc)"
+
+      - name: Install
+        run: cmake --install build
+
+      - name: Configure consumer tests
+        run: cmake -S test -B build-test -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/nanocernlib-install"
+
+      - name: Run consumer tests
+        run: ctest --test-dir build-test --output-on-failure
