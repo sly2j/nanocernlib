@@ -3,7 +3,7 @@
 ################################################################################
 ## PROJECT: nanocernlib
 ################################################################################
-cmake_minimum_required (VERSION 3.0)
+cmake_minimum_required (VERSION 3.5...3.31)
 project (nanocernlib VERSION 1.0.2)
 set (NANOCERNLIB_MAJOR_VERSION ${PROJECT_VERSION_MAJOR})
 set (NANOCERNLIB_MINOR_VERSION ${PROJECT_VERSION_MINOR})
