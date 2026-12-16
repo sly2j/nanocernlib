@@ -22,6 +22,13 @@ endif ()
 ################################################################################
 enable_language (C)
 
+## The packlib C sources use K&R-style declarations such as `int f();` for
+## functions that take arguments. C23 (the default since gcc 15) reads these
+## as `int f(void)`, so pin the C standard to C11 with GNU extensions.
+set (CMAKE_C_STANDARD 11)
+set (CMAKE_C_STANDARD_REQUIRED ON)
+set (CMAKE_C_EXTENSIONS ON)
+
 ## set special compiler flags
 get_filename_component(C_COMPILER_NAME ${CMAKE_C_COMPILER} NAME)
 ## gcc and clang
