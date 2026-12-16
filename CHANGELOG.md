@@ -1,3 +1,15 @@
+## v1.1.0 (unreleased)
+
+- Export namespaced imported targets `nanocernlib::packlib`, `nanocernlib::mathlib`, `nanocernlib::mclibs` and `nanocernlib::geant321`. Each carries its link dependencies (geant321 needs packlib, mclibs needs mathlib and packlib, and packlib and mathlib need each other), the include directory and the compile definitions, so `target_link_libraries(app nanocernlib::mclibs)` links on its own in static builds. Kolja Kauder reported the link-order failure for PDFLIB consumers and proposed the original fix (#7).
+- `NANOCERNLIB_LIBRARIES` and the `nanocernlib_packlib`, ... target names are kept and forward to the new targets, so the variable is now a complete link line (PDFLIB consumers no longer fail with `undefined reference to lenocc_`).
+- Versioned `find_package(nanocernlib 1.0)` works: the version file is generated with `write_basic_package_version_file` (same major version) instead of a template that referenced an undefined variable.
+- `NANOCERNLIB_packlib_LIBRARY` is the target name, and `NANOCERNLIB_packlib_INCLUDE_DIR` and `NANOCERNLIB_kernlib_INCLUDE_DIR` point at the installed include directory; `NANOCERNLIB_INCLUDE_DIRS` is set as well.
+- `NANOCERNLIB_DEFINITIONS` now includes `-DCERNLIB_GFORTRAN` and `-Df2cFortran`, which were passed as one string and dropped.
+- The build no longer registers its build tree in the user's CMake package registry (`export(PACKAGE)` removed).
+- Position-independent code for C and Fortran with every compiler version (`CMAKE_POSITION_INDEPENDENT_CODE`), instead of `-fPIC` for gfortran > 10 only. The libraries stay static.
+- Consumer tests in `test/` (HBOOK, mathlib, GEANT, PDFLIB, old-style variables, versioned `find_package`) and a GitHub Actions workflow that builds, installs and runs them.
+- README rewritten: scope, components, usage, the LHAPDF symbol clash, testing, and when to prefer CERN's revived CERNLIB (#4).
+
 ## v1.0.3 (2026-12-16)
 
 - Require CMake 3.5 or newer: `cmake_minimum_required(VERSION 3.5...3.31)` in `CMakeLists.txt` replaces `VERSION 3.0`, which CMake 4 rejects (Wouter Deconinck, #9).
