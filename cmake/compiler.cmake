@@ -17,6 +17,10 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
   add_definitions("-DCERNLIB_MACOSX" "-DLinux")
 endif ()
 
+## Build position-independent code (-fPIC) for C and Fortran with every
+## compiler version, so the static libraries can be linked into shared objects.
+set (CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 ################################################################################
 ## C Compiler Settings 
 ################################################################################
@@ -36,7 +40,7 @@ if (C_COMPILER_NAME MATCHES "cc.*" OR
     C_COMPILER_NAME MATCHES "gcc.*" OR 
     C_COMPILER_NAME MATCHES "clang.*")
   set (CC_EXTRA_FLAGS "-funroll-loops -fomit-frame-pointer -ftree-vectorize")
-  set (CC_EXTRA_FLAGS " ${CC_EXTRA_FLAGS} -Wno-error=implicit-function-declaration -fPIC")
+  set (CC_EXTRA_FLAGS " ${CC_EXTRA_FLAGS} -Wno-error=implicit-function-declaration")
   set (CC_EXTRA_FLAGS " ${CC_EXTRA_FLAGS} -Wno-error=int-conversion")
   set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${CC_EXTRA_FLAGS}")
   set (CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} ${CC_EXTRA_FLAGS}")
@@ -66,7 +70,7 @@ if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
   set (gfortran_EXTRA_FLAGS "-funroll-loops -fomit-frame-pointer -ftree-vectorize -fno-automatic -fno-second-underscore")
   if (${CMAKE_Fortran_COMPILER_VERSION} VERSION_GREATER 10.0.0)
     set (gfortran_EXTRA_FLAGS "${gfortran_EXTRA_FLAGS} -fallow-argument-mismatch -fallow-invalid-boz")
-    set (gfortran_EXTRA_FLAGS "${gfortran_EXTRA_FLAGS} -fPIC -std=legacy")
+    set (gfortran_EXTRA_FLAGS "${gfortran_EXTRA_FLAGS} -std=legacy")
   endif()
   set (CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${gfortran_EXTRA_FLAGS}")
   set (CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS_RELEASE} ${gfortran_EXTRA_FLAGS}")
