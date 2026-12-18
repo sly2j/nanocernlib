@@ -21,11 +21,7 @@ add_library(${LIBRARY} STATIC ${SOURCES})
 set_target_properties(${LIBRARY} PROPERTIES 
   VERSION ${NANOCERNLIB_VERSION} 
   SOVERSION ${NANOCERNLIB_SOVERSION})
-set_target_properties(${LIBRARY} PROPERTIES EXPORT_NAME mathlib)
-target_compile_definitions(${LIBRARY} PUBLIC ${NANOCERNLIB_COMPILE_DEFINITIONS})
-target_include_directories(${LIBRARY} PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/gen>
-    $<INSTALL_INTERFACE:${NANOCERNLIB_INSTALL_INCLUDE_INTERFACE}>)
+target_compile_definitions(${LIBRARY} PRIVATE ${NANOCERNLIB_COMPILE_DEFINITIONS})
 ## mathlib needs kernlib routines from packlib; see packlib/CMakeLists.txt for
 ## the packlib <-> mathlib cycle.
 target_link_libraries(${LIBRARY} PRIVATE nanocernlib_packlib)

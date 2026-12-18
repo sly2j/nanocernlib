@@ -1,12 +1,19 @@
 ################################################################################
 ## global cernlib defines
 ################################################################################
-## NANOCERNLIB_COMPILE_DEFINITIONS collects the definitions the libraries are
-## built with. Each library target declares them PUBLIC, so they are exported
-## with the targets and reach consumers that compile against the headers.
-set (NANOCERNLIB_COMPILE_DEFINITIONS "")
+## NANOCERNLIB_HEADER_DEFINITIONS: the CERNLIB_ macros the installed headers
+##   test; carried by the nanocernlib:: targets.
+## NANOCERNLIB_LEGACY_DEFINITIONS: the content of NANOCERNLIB_DEFINITIONS,
+##   unchanged since 1.0.
+## NANOCERNLIB_COMPILE_DEFINITIONS: what the libraries are built with; set at
+##   the end of this file and applied PRIVATE, so it reaches no consumer.
+set (NANOCERNLIB_HEADER_DEFINITIONS "")
+set (NANOCERNLIB_LEGACY_DEFINITIONS "")
+set (NANOCERNLIB_BUILD_ONLY_DEFINITIONS "")
 if (${UNIX})
-  list (APPEND NANOCERNLIB_COMPILE_DEFINITIONS
+  list (APPEND NANOCERNLIB_HEADER_DEFINITIONS
+    CERNLIB_LINUX CERNLIB_UNIX CERNLIB_LNX CERNLIB_QMGLIBC)
+  list (APPEND NANOCERNLIB_LEGACY_DEFINITIONS
     CERNLIB_LINUX CERNLIB_UNIX CERNLIB_LNX CERNLIB_QMGLIBC Linux)
 else ()
   message( FATAL_ERROR "Unable to build on non-Unix system, aborting..." )
@@ -14,7 +21,8 @@ endif ()
 
 ## OSX specific
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-  list (APPEND NANOCERNLIB_COMPILE_DEFINITIONS CERNLIB_MACOSX)
+  list (APPEND NANOCERNLIB_HEADER_DEFINITIONS CERNLIB_MACOSX)
+  list (APPEND NANOCERNLIB_LEGACY_DEFINITIONS CERNLIB_MACOSX Linux)
 endif ()
 
 ## Build position-independent code (-fPIC) for C and Fortran with every
@@ -66,7 +74,8 @@ get_filename_component (Fortran_COMPILER_NAME ${CMAKE_Fortran_COMPILER} NAME)
 ## gfortran
 if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
 
-  list (APPEND NANOCERNLIB_COMPILE_DEFINITIONS CERNLIB_GFORTRAN f2cFortran)
+  list (APPEND NANOCERNLIB_HEADER_DEFINITIONS CERNLIB_GFORTRAN)
+  list (APPEND NANOCERNLIB_BUILD_ONLY_DEFINITIONS f2cFortran)
   set (gfortran_EXTRA_FLAGS "-funroll-loops -fomit-frame-pointer -ftree-vectorize -fno-automatic -fno-second-underscore")
   if (${CMAKE_Fortran_COMPILER_VERSION} VERSION_GREATER 10.0.0)
     set (gfortran_EXTRA_FLAGS "${gfortran_EXTRA_FLAGS} -fallow-argument-mismatch -fallow-invalid-boz")
@@ -80,7 +89,7 @@ if (Fortran_COMPILER_NAME MATCHES "gfortran.*")
 ## g77
 elseif (Fortran_COMPILER_NAME MATCHES "g77.*")
 
-  list (APPEND NANOCERNLIB_COMPILE_DEFINITIONS f2cFortran)
+  list (APPEND NANOCERNLIB_BUILD_ONLY_DEFINITIONS f2cFortran)
   set (g77_EXTRA_FLAGS "-fugly-complex -fno-automatic -fno-second-underscore")
   set (CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${g77_EXTRA_FLAGS}")
   set (CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS_RELEASE} ${g77_EXTRA_FLAGS}")
@@ -96,3 +105,8 @@ else ()
   message ("Add the correct rules to cmake/compiler.cmake if other behavior is"
            "required.")
 endif ()
+
+## all definitions the libraries are built with
+set (NANOCERNLIB_COMPILE_DEFINITIONS ${NANOCERNLIB_HEADER_DEFINITIONS}
+  ${NANOCERNLIB_LEGACY_DEFINITIONS} ${NANOCERNLIB_BUILD_ONLY_DEFINITIONS})
+list (REMOVE_DUPLICATES NANOCERNLIB_COMPILE_DEFINITIONS)

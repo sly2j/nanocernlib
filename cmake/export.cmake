@@ -7,7 +7,7 @@ string(TOUPPER ${PROJECT_NAME} PROJECT_NAME_CAPS)
 
 ## compile definitions as -D flags, for NANOCERNLIB_DEFINITIONS
 set(CONF_DEFINITIONS "")
-foreach(define ${NANOCERNLIB_COMPILE_DEFINITIONS})
+foreach(define ${NANOCERNLIB_LEGACY_DEFINITIONS})
   list(APPEND CONF_DEFINITIONS "-D${define}")
 endforeach ()
 
@@ -15,8 +15,10 @@ endforeach ()
 ## registered in the user's CMake package registry; point nanocernlib_DIR at the
 ## build directory to use it.
 export(TARGETS ${TARGETS}
-  NAMESPACE nanocernlib::
   FILE "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-targets.cmake")
+export(TARGETS ${NAMESPACE_TARGETS}
+  NAMESPACE nanocernlib::
+  FILE "${PROJECT_BINARY_DIR}/${PROJECT_NAME}-namespace-targets.cmake")
 
 ## Create the Project-config.cmake and Project-config-version.cmake files
 file(RELATIVE_PATH REL_INCLUDE_DIR "${INSTALL_CMAKE_DIR}"
@@ -50,5 +52,7 @@ install (FILES
 
 ## Install the export set to be used with the install-tree
 install(EXPORT "${PROJECT_NAME}-targets"
+  DESTINATION ${INSTALL_CMAKE_DIR} COMPONENT dev)
+install(EXPORT "${PROJECT_NAME}-namespace-targets"
   NAMESPACE nanocernlib::
   DESTINATION ${INSTALL_CMAKE_DIR} COMPONENT dev)

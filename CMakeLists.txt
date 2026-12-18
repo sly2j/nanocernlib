@@ -28,10 +28,7 @@ add_subdirectory(mathlib)
 add_subdirectory(mclibs)
 add_subdirectory(cfortran)
 
-## namespaced names for projects that include nanocernlib with add_subdirectory
-foreach (COMPONENT packlib mathlib mclibs geant321)
-  add_library(nanocernlib::${COMPONENT} ALIAS nanocernlib_${COMPONENT})
-endforeach ()
+include(cmake/targets.cmake)
 
 
 ################################################################################

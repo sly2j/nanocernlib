@@ -6,10 +6,13 @@
 #   nanocernlib::mclibs    (PDFLIB)
 #   nanocernlib::geant321
 # Each target carries its link dependencies, so a static link works in any
-# order, plus the include directory and the compile definitions.
+# order, plus the include directory and the CERNLIB_ definitions the headers
+# test. C users of cfortran.h add their compiler macro (e.g. -Df2cFortran)
+# themselves.
 #
-# Kept for compatibility with nanocernlib 1.0:
-# nanocernlib_packlib, ...  - targets that forward to nanocernlib::packlib, ...
+# Kept from nanocernlib 1.0, with the same compile behaviour:
+# nanocernlib_packlib, ...  - the library targets; they now carry their link
+#                             dependencies and nothing else
 # NANOCERNLIB_LIBRARIES     - all four libraries (a complete link line)
 # NANOCERNLIB_INCLUDE_DIR   - project include directory (also
 #                             NANOCERNLIB_INCLUDE_DIRS)
@@ -35,19 +38,12 @@ set(NANOCERNLIB_DEFINITIONS "@CONF_DEFINITIONS@;-DCERNLIB_TYPE")
 
 # Imported targets (skipped when the targets already exist, e.g. when
 # nanocernlib is part of the same build or found twice)
-if (NOT TARGET nanocernlib::packlib AND NOT TARGET nanocernlib_packlib)
+if (NOT TARGET nanocernlib_packlib)
   include("${NANOCERNLIB_CMAKE_DIR}/nanocernlib-targets.cmake")
 endif()
-
-# The 1.0 target names forward to the namespaced targets
-foreach(_nanocernlib_comp packlib mathlib mclibs geant321)
-  if (NOT TARGET nanocernlib_${_nanocernlib_comp})
-    add_library(nanocernlib_${_nanocernlib_comp} INTERFACE IMPORTED)
-    set_target_properties(nanocernlib_${_nanocernlib_comp} PROPERTIES
-      INTERFACE_LINK_LIBRARIES nanocernlib::${_nanocernlib_comp})
-  endif()
-endforeach()
-unset(_nanocernlib_comp)
+if (NOT TARGET nanocernlib::packlib)
+  include("${NANOCERNLIB_CMAKE_DIR}/nanocernlib-namespace-targets.cmake")
+endif()
 
 # All libraries; the targets carry the link order between them
 set(NANOCERNLIB_LIBRARIES
