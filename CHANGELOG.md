@@ -1,13 +1,12 @@
 ## v1.1.0 (unreleased)
 
-- Export namespaced imported targets `nanocernlib::packlib`, `nanocernlib::mathlib`, `nanocernlib::mclibs` and `nanocernlib::geant321`. Each carries its link dependencies (geant321 needs packlib, mclibs needs mathlib and packlib, and packlib and mathlib need each other), the include directory and the compile definitions, so `target_link_libraries(app nanocernlib::mclibs)` links on its own in static builds. Kolja Kauder reported the link-order failure for PDFLIB consumers and proposed the original fix (#7).
-- `NANOCERNLIB_LIBRARIES` and the `nanocernlib_packlib`, ... target names are kept and forward to the new targets, so the variable is now a complete link line (PDFLIB consumers no longer fail with `undefined reference to lenocc_`).
+- The library targets declare their link dependencies (geant321 needs packlib, mclibs needs mathlib and packlib, and packlib and mathlib need each other), so `NANOCERNLIB_LIBRARIES` and the `nanocernlib_packlib`, ... targets give a complete static link line in any order (PDFLIB consumers no longer fail with `undefined reference to lenocc_`). They add nothing else to a consumer's compile lines, as in 1.0. Kolja Kauder reported the link-order failure and proposed the original fix (#7).
+- New imported targets `nanocernlib::packlib`, `nanocernlib::mathlib`, `nanocernlib::mclibs` and `nanocernlib::geant321` (also for `add_subdirectory` builds). Each carries the link dependencies, the include directory and the `CERNLIB_*` definitions the headers test (`CERNLIB_TYPE` too for geant321), but not `Linux` or `f2cFortran`.
 - Versioned `find_package(nanocernlib 1.0)` works: the version file is generated with `write_basic_package_version_file` (same major version) instead of a template that referenced an undefined variable.
 - `NANOCERNLIB_packlib_LIBRARY` is the target name, and `NANOCERNLIB_packlib_INCLUDE_DIR` and `NANOCERNLIB_kernlib_INCLUDE_DIR` point at the installed include directory; `NANOCERNLIB_INCLUDE_DIRS` is set as well.
-- `NANOCERNLIB_DEFINITIONS` now includes `-DCERNLIB_GFORTRAN` and `-Df2cFortran`, which were passed as one string and dropped.
 - The build no longer registers its build tree in the user's CMake package registry (`export(PACKAGE)` removed).
 - Position-independent code for C and Fortran with every compiler version (`CMAKE_POSITION_INDEPENDENT_CODE`), instead of `-fPIC` for gfortran > 10 only. The libraries stay static.
-- Consumer tests in `test/` (HBOOK, mathlib, GEANT, PDFLIB, old-style variables, versioned `find_package`) and a GitHub Actions workflow that builds, installs and runs them.
+- Consumer tests in `test/` (HBOOK, mathlib, GEANT, PDFLIB, old-style variables, versioned `find_package`, `add_subdirectory`), which also check which definitions reach each consumer, and a GitHub Actions workflow that builds, installs and runs them.
 - README rewritten: scope, components, usage, the LHAPDF symbol clash, testing, and when to prefer CERN's revived CERNLIB (#4).
 
 ## v1.0.3 (2026-12-16)

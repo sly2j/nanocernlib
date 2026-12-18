@@ -52,23 +52,28 @@ Point CMake at the install with `-DCMAKE_PREFIX_PATH=/path/to/prefix`.
 
 The targets are `nanocernlib::packlib`, `nanocernlib::mathlib`,
 `nanocernlib::mclibs` and `nanocernlib::geant321`. Each target carries its link
-dependencies, the include directory and the compile definitions (the `CERNLIB_*`
-platform macros, and `f2cFortran` for `cfortran.h`). On static builds the link
-order does not matter: mathlib and packlib need each other, and CMake repeats
-them as needed. Link only the components you need.
+dependencies, the include directory and the `CERNLIB_*` definitions the headers
+test (plus `CERNLIB_TYPE` for geant321). On static builds the link order does
+not matter: mathlib and packlib need each other, and CMake repeats them as
+needed. Link only the components you need.
+
+The targets do not define `Linux` or a cfortran.h compiler macro. C and C++
+users of `cfortran.h` add one themselves (the libraries are built with
+`-Df2cFortran`).
 
 The consumer project must enable Fortran, because the libraries need the
 Fortran runtime.
 
-The old-style variables still work:
+The 1.0 interface keeps working and compiles exactly as before: the target
+names `nanocernlib_packlib` and so on, and the variables below. Linking these
+now gives a complete link line and adds nothing else to your compile lines;
+apply the include directory and definitions yourself, as with 1.0.
 
 - `NANOCERNLIB_LIBRARIES`: all four libraries; a complete link line on its own
 - `NANOCERNLIB_INCLUDE_DIR` and `NANOCERNLIB_INCLUDE_DIRS`
-- `NANOCERNLIB_DEFINITIONS`
+- `NANOCERNLIB_DEFINITIONS`: unchanged from 1.0 (the `CERNLIB_*` platform
+  macros, `Linux` and `CERNLIB_TYPE`)
 - `NANOCERNLIB_<comp>_LIBRARY` for each component
-
-The old target names (`nanocernlib_packlib` and so on) remain as aliases of the
-new ones.
 
 ### Clash with LHAPDF
 
@@ -81,8 +86,9 @@ explicitly.
 ## Testing
 
 `test/` holds small consumer projects (HBOOK, mathlib, GEANT, PDFLIB, an
-old-style variable consumer, and a versioned `find_package`). They configure
-against an installed prefix, link, and run short checks:
+old-style variable consumer, a versioned `find_package`, and a consumer that
+builds nanocernlib with `add_subdirectory`). They link, run short checks, and
+check which definitions reach the consumer's compile line:
 
 ```bash
 cmake -S test -B build-test -DCMAKE_PREFIX_PATH=/path/to/prefix
