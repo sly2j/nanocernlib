@@ -35,3 +35,14 @@ add_consumer(pdflib pdflib)
 add_consumer(pdflib_legacy pdflib -DNANOCERNLIB_TEST_LEGACY=ON)
 add_consumer(legacy legacy)
 add_consumer(versioned versioned)
+
+# nanocernlib built with add_subdirectory inside the consumer (old and new
+# target names); this builds the libraries again
+set(NANOCERNLIB_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.." CACHE PATH
+  "nanocernlib source tree for the add_subdirectory test")
+add_test(NAME subdir
+  COMMAND ${CMAKE_CTEST_COMMAND}
+    --build-and-test "${CONSUMERS_DIR}/subdir" "${CMAKE_CURRENT_BINARY_DIR}/subdir"
+    --build-generator "${CMAKE_GENERATOR}"
+    --build-options -DNANOCERNLIB_SOURCE_DIR=${NANOCERNLIB_SOURCE_DIR}
+    --test-command ${CMAKE_CTEST_COMMAND} --output-on-failure)
