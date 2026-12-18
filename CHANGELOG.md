@@ -1,4 +1,4 @@
-## v1.1.0 (unreleased)
+## v1.1.0 (2026-12-18)
 
 - The library targets declare their link dependencies (geant321 needs packlib, mclibs needs mathlib and packlib, and packlib and mathlib need each other), so `NANOCERNLIB_LIBRARIES` and the `nanocernlib_packlib`, ... targets give a complete static link line in any order (PDFLIB consumers no longer fail with `undefined reference to lenocc_`). They add nothing else to a consumer's compile lines, as in 1.0. Kolja Kauder reported the link-order failure and proposed the original fix (#7).
 - New imported targets `nanocernlib::packlib`, `nanocernlib::mathlib`, `nanocernlib::mclibs` and `nanocernlib::geant321` (also for `add_subdirectory` builds). Each carries the link dependencies, the include directory and the `CERNLIB_*` definitions the headers test (`CERNLIB_TYPE` too for geant321), but not `Linux` or `f2cFortran`.
@@ -7,6 +7,8 @@
 - The build no longer registers its build tree in the user's CMake package registry (`export(PACKAGE)` removed).
 - Position-independent code for C and Fortran with every compiler version (`CMAKE_POSITION_INDEPENDENT_CODE`), instead of `-fPIC` for gfortran > 10 only. The libraries stay static.
 - Consumer tests in `test/` (HBOOK, mathlib, GEANT, PDFLIB, old-style variables, versioned `find_package`, `add_subdirectory`), which also check which definitions reach each consumer, and a GitHub Actions workflow that builds, installs and runs them.
+- Add `LICENSE.md`: nanocernlib is distributed under GPL-2.0-or-later, with CERN's licence statement for CERNLIB quoted verbatim, a notice for `cfortran.h` and the full GPL version 2 text; it is installed to `share/doc/nanocernlib` (#3).
+- Remove the 51 FLUKA include files from `geant321/geant321/`, which CERN's GPL grant excludes (#3). Nothing in nanocernlib includes them; CERNLIB 2006, Debian, Fedora and CERN's current release tarballs omit them. A consumer that includes one of them by name must supply it itself. A new `headers` test checks that an install has the 174 remaining geant321 include files and none of the 51.
 - README rewritten: scope, components, usage, the LHAPDF symbol clash, testing, and when to prefer CERN's revived CERNLIB (#4).
 
 ## v1.0.3 (2026-12-16)
