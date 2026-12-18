@@ -9,7 +9,8 @@ gfortran.
 - `packlib`: kernlib (kerngen, kernnum, kernbit), zebra, hbook, ffread, epio, cspack
 - `mathlib`: the `gen` part only
 - `mclibs`: PDFLIB only
-- `geant321`: GEANT 3.21 without the FLUKA routines; hadronic physics via GHEISHA
+- `geant321`: GEANT 3.21 without the FLUKA routines; hadronic physics via GHEISHA.
+  The FLUKA include files shipped up to v1.0.3 were removed in v1.1.0.
 - `cfortran.h`
 
 Installed files:
@@ -105,3 +106,10 @@ CERN maintains a revived CERNLIB at <https://cernlib.web.cern.ch/>. Use it if
 you need PAW, graphics, the full mathlib or mclibs, traditional library names,
 or the `cernlib` script for Makefile builds, or if you want an actively
 maintained distribution. It is packaged in Spack, AUR and Fedora COPR.
+
+## Licence
+
+GNU General Public License, version 2 or (at your option) any later version
+(`GPL-2.0-or-later`), following CERN's licence statement for CERNLIB. See
+[LICENSE.md](LICENSE.md), which also covers `cfortran.h` and the FLUKA
+exclusion.

@@ -35,3 +35,6 @@ include(cmake/targets.cmake)
 ## Prepare the project to be EXPORTed, generate configuration files
 ################################################################################
 include(cmake/export.cmake)
+
+## licence
+install(FILES LICENSE.md DESTINATION share/doc/${PROJECT_NAME} COMPONENT dev)
