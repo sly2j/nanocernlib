@@ -36,6 +36,11 @@ add_consumer(pdflib_legacy pdflib -DNANOCERNLIB_TEST_LEGACY=ON)
 add_consumer(legacy legacy)
 add_consumer(versioned versioned)
 
+# installed geant321 headers (FLUKA include files absent)
+list(GET CMAKE_PREFIX_PATH 0 NANOCERNLIB_TEST_PREFIX)
+add_test(NAME headers COMMAND ${CMAKE_COMMAND}
+  -DPREFIX=${NANOCERNLIB_TEST_PREFIX} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_headers.cmake)
+
 # nanocernlib built with add_subdirectory inside the consumer (old and new
 # target names); this builds the libraries again
 set(NANOCERNLIB_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.." CACHE PATH
