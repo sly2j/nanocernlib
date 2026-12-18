@@ -19,6 +19,10 @@ else()
 endif()
 set(INSTALL_CMAKE_DIR ${DEF_INSTALL_CMAKE_DIR} CACHE PATH
   "Installation directory for CMake files")
+## Include directory as recorded in the exported targets: a relative path is
+## taken relative to the install prefix, so the installed package stays
+## relocatable.
+set(NANOCERNLIB_INSTALL_INCLUDE_INTERFACE "${INSTALL_INCLUDE_DIR}")
 ## Make relative paths absolute (useful when auto-generating cmake configuration
 ## files)
 foreach(p LIB BIN INCLUDE CMAKE)

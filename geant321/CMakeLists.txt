@@ -21,6 +21,9 @@ add_library(${LIBRARY} STATIC ${SOURCES})
 set_target_properties(${LIBRARY} PROPERTIES 
   VERSION ${NANOCERNLIB_VERSION} 
   SOVERSION ${NANOCERNLIB_SOVERSION})
+target_compile_definitions(${LIBRARY} PRIVATE ${NANOCERNLIB_COMPILE_DEFINITIONS})
+## link dependencies; see packlib/CMakeLists.txt
+target_link_libraries(${LIBRARY} PRIVATE nanocernlib_packlib)
 
 ################################################################################
 ## Export and Install

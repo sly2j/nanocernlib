@@ -21,6 +21,10 @@ add_library(${LIBRARY} STATIC ${SOURCES})
 set_target_properties(${LIBRARY} PROPERTIES 
   VERSION ${NANOCERNLIB_VERSION} 
   SOVERSION ${NANOCERNLIB_SOVERSION})
+target_compile_definitions(${LIBRARY} PRIVATE ${NANOCERNLIB_COMPILE_DEFINITIONS})
+## mathlib needs kernlib routines from packlib; see packlib/CMakeLists.txt for
+## the packlib <-> mathlib cycle.
+target_link_libraries(${LIBRARY} PRIVATE nanocernlib_packlib)
 
 ################################################################################
 ## Export and Install

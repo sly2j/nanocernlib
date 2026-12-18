@@ -27,6 +27,15 @@ add_library(${LIBRARY} STATIC
 set_target_properties(${LIBRARY} PROPERTIES 
   VERSION ${NANOCERNLIB_VERSION} 
   SOVERSION ${NANOCERNLIB_SOVERSION})
+target_compile_definitions(${LIBRARY} PRIVATE ${NANOCERNLIB_COMPILE_DEFINITIONS})
+## Link dependencies, traced with nm on the archives. On a static library
+## PRIVATE still exports them as $<LINK_ONLY:...>, so consumers link them.
+## packlib and mathlib need each other: hbook (hdbcop, hdiff, hlbino, hqmx*)
+## calls mathlib (prob, freq, dgmlt1, ...), and mathlib calls kernlib (lenocc,
+## abend, dinv, ...). CMake allows this cycle between static libraries and
+## repeats the pair on the link line. kernlib needs nothing from mathlib, so
+## the default repetition (twice) resolves every chain.
+target_link_libraries(${LIBRARY} PRIVATE nanocernlib_mathlib)
 
 ################################################################################
 ## Include directories
